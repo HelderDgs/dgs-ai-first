@@ -1,1 +1,114 @@
 # dgs-ai-first
+
+Repositório de exercícios práticos da **Trilha de Certificação AI First** — Engenharia de Software Agêntica (DGS / DB1 Global Software).
+
+**Papel:** Desenvolvedor | **Participante:** helder.santos@db1.com.br
+
+---
+
+## Cenário 1 — Fase de Entendimento e Contexto
+
+### Resultado da avaliação
+
+> Avaliado em 2026-05-28 usando as skills de correção da trilha (`cenario-1-avaliacao-foundation.md` + `cenario-1-avaliacao-desenvolvedor.md`).
+
+| Exercício | D1 | D2 | D3 | D4 | D5 | Score |
+|-----------|:--:|:--:|:--:|:--:|:--:|:-----:|
+| 1.1 — Viabilidade técnica com LLM e engenharia de contexto | 3 | 3 | 3 | 3 | 3 | **3.0** |
+| 1.2 — Prototipação de prompt com engenharia de contexto | 3 | 3 | 3 | 3 | 3 | **3.0** |
+| 1.3 — Pipeline de RAG com ferramentas open-source | 3 | 3 | 3 | 3 | 3 | **3.0** |
+| **Média do cenário** | | | | | | **3.0** |
+
+**Classificação: Aprovado com distinção (3.0)**
+
+---
+
+### Exercício 1.1 — Análise de viabilidade técnica
+
+**O que foi entregue:** análise técnica das 4 fontes de dados da NovaTech (PDFs, OCR, Confluence, XLSX) com desafio + impacto + estratégia individualizados; estimativa de tokens com cálculo explícito (~6,2M–6,9M); análise de orçamento de contexto fundamentada no efeito *lost in the middle* (conclusão: 5–12 chunks por query); estratégia de chunking semântico por seção Markdown com overlap de 10–15% e cabeçalho contextual injetado.
+
+**Pontos destacados pela avaliação:**
+- Token estimation com show-of-work (fator ×1,33, range justificado para XLSX)
+- Limite de k derivado de *lost in the middle*, não de regra arbitrária, com proposta de validação via `precision@k`
+- Iteração com Claude gerou 4 correções verificáveis: range XLSX, metadados de versão no pipeline, delta detection, baseline de avaliação
+
+---
+
+### Exercício 1.2 — Prototipação de prompt
+
+**O que foi entregue:** system prompt v1 com identidade, regras, formato e `{chunks}`; mapeamento estático/dinâmico com estimativa de tokens por parte; 3 perguntas testadas no Claude com respostas reais documentadas; análise crítica das falhas; system prompt v2 com 3 novas regras (GEOGRÁFICO, CÁLCULOS PARCIAIS, CONFLITO DE VERSÕES).
+
+**Pontos destacados pela avaliação:**
+- Armadilha do exercício identificada corretamente: "carga perigosa → NÃO elegível" (POL-001, seção 3.2); participante explicou o mecanismo, não apenas obteve a resposta certa
+- Falha geográfica de v1 (Manaus sem mapeamento explícito para região Norte) identificada como gap não-óbvio
+- V2 verificável: melhoria concreta e rastreável ao teste que motivou cada nova regra
+
+---
+
+### Exercício 1.3 — Pipeline de RAG
+
+**O que foi entregue:** pipeline TypeScript completo com ChromaDB (servidor Python) + @xenova/transformers (`all-MiniLM-L6-v2`); ingestão de 37 chunks de 5 documentos; 5 testes com gabarito executados; 3 problemas reais identificados com propostas de correção em código.
+
+**Stack:** TypeScript · Node.js v22 · ChromaDB 1.4.4 (Python) · @xenova/transformers
+
+**Resultados dos testes (output real de `npm run query`):**
+
+| # | Pergunta | Gabarito top-1 | Doc esperado recuperado |
+|---|----------|:--------------:|:-----------------------:|
+| 1 | Prazo de devolução | ✅ POL-001 (0.6291) | ✅ top-1 |
+| 2 | Carga perigosa elegível? | ❌ FAQ domina | ✅ pos.5 (0.4859) |
+| 3 | SLA cliente Gold | ✅ SLA-2024 (0.5594) | ✅ top-1 |
+| 4 | SLA cliente Platinum | ❌ FAQ domina* | ✅ pos.2 (0.5178) |
+| 5 | Frete 600kg Manaus | ❌ empate virtual** | ✅ pos.2 (0.4992) |
+
+> *FAQ item 15 contém a resposta correta ("Platinum não existe"). **Δ score = 0.0002 entre FAQ e PROC-042.
+
+**Problemas identificados:**
+1. **Versão conflict PROC-042 v1/v2** — corrigido: `deduplicateByVersion()` em `query.ts`
+2. **Tabela Markdown cortada no fallback splitter** — proposta: `protectTables()`/`restoreTables()` em `chunker.ts`
+3. **FAQ domina retrieval para linguagem informal** — proposta: reranking com penalidade de 15% para `isInformal`
+
+**Pontos destacados pela avaliação:**
+- Deduplicação de versão implementada na camada de dados (não no prompt), com justificativa explícita
+- Copilot evidenciado com 5 sessões detalhadas, atribuição linha-a-linha e comentários `// ◆ Copilot:` no código
+- Problema 3 (FAQ noise) identificado a partir dos testes reais — não previsto, emergiu da análise crítica dos resultados
+
+---
+
+### Estrutura de entregáveis
+
+```
+resultados/cenario1/
+├── desenvolvedor.md                    ← análise 1.1, prompts 1.2, docs do pipeline 1.3
+├── avaliacao-desenvolvedor.md          ← auto-avaliação com resultados reais dos testes
+├── resultado-avaliacao.md              ← avaliação formal com scores D1–D5
+└── novatech-rag/
+    ├── src/
+    │   ├── types.ts
+    │   ├── chunker.ts
+    │   ├── embedder.ts
+    │   ├── ingest.ts
+    │   └── query.ts
+    ├── package.json
+    ├── tsconfig.json
+    └── copilot-evidence/
+        ├── copilot-chat-log.md         ← 5 sessões de Copilot Chat reconstruídas
+        ├── copilot-code-attribution.md ← atribuição linha-a-linha por arquivo
+        └── test-run-output.md          ← saída real de npm run ingest + npm run query
+```
+
+### Como executar o pipeline
+
+```bash
+# 1. Instalar ChromaDB (Python 3.12+)
+pip install chromadb
+
+# 2. Subir o servidor ChromaDB
+chroma run --path ./resultados/cenario1/novatech-rag/chroma_db --port 8000
+
+# 3. Em outro terminal
+cd resultados/cenario1/novatech-rag
+npm install
+npm run ingest   # indexa os 5 documentos do Anexo A
+npm run query    # executa os 5 testes com gabarito
+```
