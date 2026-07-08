@@ -154,3 +154,44 @@ node mcp-evidence/mcp-smoke.mjs      # Ex 2.1 — evidência dos MCP servers
 npm run typecheck                    # Ex 2.2 — tsc strict (exit 0)
 npm test                             # Ex 2.2 — vitest (7 passed)
 ```
+
+---
+
+## Cenário 3 — Fase de Governança e Validação
+
+> Papel: **Desenvolvedor** — exercícios 3.1 (Harness Engineering) e 3.2 (Revisão Crítica de IA).
+> Continua no **mesmo** repositório `resultados/cenario2/novatech-assistant/` (branch `feature/cenario3-dev`);
+> a fase reusa os artefatos das fases anteriores. Docs em `.docs/cenario3/`, entregáveis em `resultados/cenario3/`.
+
+### O que foi entregue
+
+| Exercício | Entrega | Evidência real |
+|-----------|---------|----------------|
+| 3.1 — Structured output + harness de código | Schema Zod `{answer, source_document, confidence_score}` `.strict()` + `response-validator.ts` com 2 guardrails determinísticos (fonte obrigatória; carga perigosa+devolução ⇒ negativa) que bloqueiam e retornam resposta padrão segura | `tsc` strict exit 0 · 10 testes do validator |
+| 3.2 — Revisão crítica + reescrita do feedback | Revisão (P1–P8) do módulo gerado por IA + reescrita seguindo AGENTS.md: Zod, pino **sem PII**, imports estáticos, Cosmos singleton, tratamento de erro sem vazar stack, `authLevel` | `tsc` exit 0 · 6 testes feedback; logs comprovam feedback salvo sem e-mail |
+
+Suite completa: **23 testes** (7 query + 10 response-validator + 6 feedback).
+
+### Estrutura de entregáveis
+
+```
+resultados/cenario3/
+├── desenvolvedor.md              ← análise 3.1 + 3.2
+├── avaliacao-desenvolvedor.md    ← auto-avaliação por critério
+└── cenario3-evidence.txt         ← saída real de tsc + vitest
+
+resultados/cenario2/novatech-assistant/   (mesmo repo — branch feature/cenario3-dev)
+├── src/services/response-validator.ts                              ← Ex 3.1
+├── src/functions/feedback/{validator,repository,handler,index}.ts  ← Ex 3.2
+├── tests/unit/response-validator.test.ts                           ← Ex 3.1
+└── tests/integration/feedback-endpoint.test.ts                     ← Ex 3.2
+```
+
+### Como reproduzir
+
+```bash
+cd resultados/cenario2/novatech-assistant
+npm install
+npm run typecheck                    # tsc strict (exit 0)
+npm test                             # vitest: 23 passed
+```
