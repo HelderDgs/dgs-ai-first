@@ -112,3 +112,45 @@ npm install
 npm run ingest   # indexa os 5 documentos do Anexo A
 npm run query    # executa os 5 testes com gabarito
 ```
+
+---
+
+## Cenário 2 — Fase de Estruturação do Trabalho
+
+> Papel: **Desenvolvedor** — exercícios 2.1 (MCP servers), 2.2 (SDD) e 2.3 (Skills).
+> Repositório de trabalho: `resultados/cenario2/novatech-assistant/` (starter do Anexo D, Git local).
+
+### O que foi entregue
+
+| Exercício | Entrega | Evidência real |
+|-----------|---------|----------------|
+| 2.1 — MCP servers | `.mcp/mcp.json` com least-privilege (2 filesystem: rw de artefatos + ro de fontes), mapeamento e análise de riscos (R1–R4) | Harness `mcp-evidence/mcp-smoke.mjs` dirige os servers via stdio/JSON-RPC: lê doc, recupera chunk POL-001-B (gabarito Anexo B), lê `git_log`; e prova de acesso negado fora do escopo |
+| 2.2 — SDD | `plan.md → tasks.md` (10 tasks atômicas); QE-01 implementada (handler + validator Zod, Azure Functions v4, pino) | `tsc --noEmit` strict exit 0 · `vitest` 7/7 |
+| 2.3 — Skills | Árvore Foundation→Domain→Artifact + mapeamento criação/consumo por papel; `SKILL.md` de `typescript-conventions` | SKILL.md prescritivo com DO/DON'T e anti-padrões |
+
+### Estrutura de entregáveis
+
+```
+resultados/cenario2/
+├── desenvolvedor.md                 ← análise 2.1, SDD 2.2, skills 2.3
+├── avaliacao-desenvolvedor.md       ← auto-avaliação por critério
+└── novatech-assistant/              ← repositório de trabalho (Anexo D)
+    ├── .mcp/mcp.json                ← Ex 2.1
+    ├── mcp-evidence/                ← Ex 2.1: harness + saída real
+    ├── specs/query-endpoint/tasks.md + qe-01-evidence.txt  ← Ex 2.2
+    ├── src/functions/query/ + src/shared/logger.ts         ← Ex 2.2 (QE-01)
+    ├── tests/integration/query-endpoint.test.ts            ← Ex 2.2
+    └── skills/foundation/typescript-conventions.md         ← Ex 2.3
+```
+
+### Como reproduzir
+
+```bash
+cd resultados/cenario2/novatech-assistant
+npm install
+pip install mcp-server-git          # fallback do uvx para o git MCP server
+
+node mcp-evidence/mcp-smoke.mjs      # Ex 2.1 — evidência dos MCP servers
+npm run typecheck                    # Ex 2.2 — tsc strict (exit 0)
+npm test                             # Ex 2.2 — vitest (7 passed)
+```
