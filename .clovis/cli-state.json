@@ -1,0 +1,84 @@
+{
+  "artifactLanguage": "pt",
+  "workMode": "maintenance",
+  "discoveryAnswers": {
+    "systemType": "frontend",
+    "scope": {
+      "type": "whole_project"
+    },
+    "businessInput": "projeto de estudos com IA",
+    "restrictions": []
+  },
+  "domainIndex": [
+    {
+      "name": "Ingestão de Documentos",
+      "slug": "document-ingestion",
+      "dependsOn": [],
+      "order": 0,
+      "documented": true,
+      "specified": true
+    },
+    {
+      "name": "Consulta ao Assistente",
+      "slug": "assistant-query",
+      "dependsOn": [
+        "document-ingestion"
+      ],
+      "order": 1,
+      "documented": true,
+      "specified": false
+    },
+    {
+      "name": "Guardrails e Validação de Respostas",
+      "slug": "response-validation",
+      "dependsOn": [
+        "assistant-query"
+      ],
+      "order": 2,
+      "documented": true,
+      "specified": false
+    },
+    {
+      "name": "Feedback de Atendentes",
+      "slug": "attendant-feedback",
+      "dependsOn": [
+        "assistant-query"
+      ],
+      "order": 3,
+      "documented": true,
+      "specified": false
+    },
+    {
+      "name": "Painel Web",
+      "slug": "web-panel",
+      "dependsOn": [
+        "assistant-query",
+        "attendant-feedback"
+      ],
+      "order": 4,
+      "documented": true,
+      "specified": false
+    },
+    {
+      "name": "Bot do Teams",
+      "slug": "teams-bot",
+      "dependsOn": [
+        "assistant-query"
+      ],
+      "order": 5,
+      "documented": true,
+      "specified": false
+    }
+  ],
+  "technicalSkillIndex": [],
+  "authoritativeDocsSource": {
+    "kind": "skills"
+  },
+  "originalWorkMode": "greenfield",
+  "implementedSpecs": [
+    {
+      "slug": "001-document-ingestion",
+      "closedAt": "2026-07-09T14:29:29.455Z"
+    }
+  ]
+}
